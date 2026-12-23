@@ -1,4 +1,4 @@
-import { PRACTICE_SET, createPracticeProgress, restorePracticeProgress, savePracticeResponse } from "./practice-core.mjs";
+import { PRACTICE_SET, TOPIC_NOTES, createPracticeProgress, restorePracticeProgress, savePracticeResponse } from "./practice-core.mjs";
 
 const $ = selector => document.querySelector(selector);
 const STORAGE_KEY = "prithagoras:practice:v1";
@@ -35,7 +35,7 @@ function escapeHTML(value) {
 
 function questionStatus(question) {
   if (progress.reviewed[question.id]) return "Reviewed";
-  if (question.type === "short-response" && progress.answers[question.id]) return "Response saved";
+  if (progress.answers[question.id]) return "Response saved";
   return "Not started";
 }
 
@@ -49,6 +49,7 @@ function renderQuestionList() {
       <span class="practice-list-status">${escapeHTML(status)}</span>
     </button>`;
   }).join("");
+  $("#practice-sidebar-total").textContent = String(PRACTICE_SET.length).padStart(2, "0");
   document.querySelectorAll("[data-question-id]").forEach(button => {
     button.addEventListener("click", () => {
       selectedId = button.dataset.questionId;
@@ -72,16 +73,12 @@ function renderSolution(question) {
 
 function renderQuestion() {
   const question = PRACTICE_SET.find(item => item.id === selectedId) || PRACTICE_SET[0];
-  const hasResponse = question.type === "short-response";
-  const control = hasResponse
-    ? `<label class="answer-label" for="student-response">Your working or answer <span>· not checked or scored</span></label>
-      <div class="answer-row"><textarea id="student-response" maxlength="2000" rows="4" autocomplete="off" aria-label="Private unmarked response for ${escapeHTML(question.title)}" aria-describedby="answer-hint response-note">${escapeHTML(progress.answers[question.id] || "")}</textarea></div>
-      <p class="response-note" id="response-note">Saved only in this browser. The site does not check this answer.</p>
-      <button type="button" class="text-button" id="toggle-solution">${progress.revealed[question.id] ? "Hide annotated solution" : "Show annotated solution"}</button>`
-    : `<p class="written-note">Write your working on paper or in your own notes. Compare your method with the annotated solution; this written response is not automatically marked.</p>
-      <button type="button" class="practice-button primary" id="toggle-solution">${progress.revealed[question.id] ? "Hide annotated solution" : "Reveal annotated solution"}</button>`;
+  const control = `<label class="answer-label" for="student-response">Your working or answer <span>· not checked or scored</span></label>
+    <div class="answer-row"><textarea id="student-response" maxlength="2000" rows="4" autocomplete="off" aria-label="Private unmarked response for ${escapeHTML(question.title)}" aria-describedby="answer-hint response-note">${escapeHTML(progress.answers[question.id] || "")}</textarea></div>
+    <p class="response-note" id="response-note">Saved only in this browser. The site does not check this answer.</p>
+    <button type="button" class="text-button" id="toggle-solution">${progress.revealed[question.id] ? "Hide annotated solution" : "Show annotated solution"}</button>`;
 
-  $("#practice-question").innerHTML = `<div class="question-overline">${hasResponse ? "SHORT RESPONSE · NOT CHECKED" : "WRITTEN RESPONSE · NOT MARKED"} <span>·</span> ORIGINAL PRACTICE</div>
+  $("#practice-question").innerHTML = `<div class="question-overline">${question.type === "short-response" ? "SHORT RESPONSE · NOT CHECKED" : "WRITTEN RESPONSE · NOT MARKED"} <span>·</span> ORIGINAL PRACTICE</div>
     <h2>${escapeHTML(question.title)}</h2><p class="question-prompt">${escapeHTML(question.prompt)}</p>
     <p class="question-hint" id="answer-hint"><strong>Hint</strong> ${escapeHTML(question.hint)}</p>${control}
     ${progress.revealed[question.id] ? renderSolution(question) : ""}`;
@@ -106,6 +103,22 @@ function renderQuestion() {
 function render() {
   renderQuestionList();
   renderQuestion();
+  renderTopicNotes();
+}
+
+function renderTopicNotes() {
+  $("#topic-notes").innerHTML = TOPIC_NOTES.map(note => {
+    const related = PRACTICE_SET.filter(question => note.familyIds.includes(question.familyId));
+    const links = related.map(question => `<button type="button" data-topic-question="${question.id}">${escapeHTML(question.title)} ↗</button>`).join("");
+    return `<article class="topic-note"><h3>${escapeHTML(note.title)}</h3><p>${escapeHTML(note.body)}</p><div>${links}</div></article>`;
+  }).join("");
+  document.querySelectorAll("[data-topic-question]").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedId = button.dataset.topicQuestion;
+      render();
+      $("#practice-question").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
 }
 
 document.addEventListener("DOMContentLoaded", () => {

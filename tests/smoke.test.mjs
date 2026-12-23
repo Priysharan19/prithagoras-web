@@ -49,7 +49,9 @@ test('site uses no demo publishing claims or token requests',()=>{
   assert.ok(read('index.html').includes('./practice.html'),'original practice set is discoverable');
   assert.ok(read('index.html').includes('desk.html'),'practice links must be present');
   assert.ok(read('desk.html').includes('not automated marking'),'no marking claims');
-  assert.ok(read('practice.html').includes('does not check or score them'),'practice must state responses are not checked');
+  assert.ok(read('practice.html').includes('There is no answer-checking, grading or mark allocation'),'practice must state responses are not checked');
+  assert.ok(read('practice.html').includes('not a complete course, an NESA-endorsed resource'),'practice must disclose selective scope and non-endorsement');
+  assert.ok(read('practice.html').includes('id="topic-notes"'),'practice page must provide the topic notes section');
   assert.ok(!read('practice.js').includes('checkNumericAnswer'),'browser must not grade practice answers');
   assert.ok(read('practice.html').includes('id="practice-nav-toggle"'),'practice page must have a mobile navigation toggle');
   assert.ok(read('practice.js').includes('addEventListener("input"'),'practice responses must autosave while typing');

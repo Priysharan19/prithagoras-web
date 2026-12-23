@@ -9,7 +9,7 @@ Prithagoras is a separate Australian education project, **not** Pri Learning (th
 ## The product
 
 - **Public resource library:** actual published papers, solutions and notes pulled from `resources.json`; live search, type filters and saved bookmarks. The current library item is an external paper; it is not represented as a first-party question bank.
-- **Original practice set:** four first-party Mathematics Advanced questions with annotated worked solutions and self-review prompts. Responses are saved on-device but are not checked, scored or assigned marks.
+- **Original practice set:** ten selective, first-party Mathematics Advanced questions across six topic areas, with annotated worked solutions and concise topic notes. Responses are saved on-device but are not checked, scored or assigned marks. This is not a complete course or an NESA-endorsed resource.
 - **Keyboard command search:** `/` or `Cmd/Ctrl+K` searches resources and navigates to pages. Arrow keys and Enter work inside the command dialog.
 - **Resource detail links:** `?resource=<id>` opens a shareable detail view with the source document and an Exam Desk link for examinations.
 - **Exam Desk:** `desk.html?resource=<id>` reads exact exam configuration from the catalogue. Separate reading/working timers, pause/resume, question navigator, completed/flagged statuses, private per-question notes, progress tracking and JSON export.
@@ -59,7 +59,7 @@ When a student opens the desk:
 
 The Exam Desk does not invent question text or marking data for external examinations. Students open the actual PDF or external paper alongside the workspace.
 
-The separate [Practice set](practice.html) contains original first-party questions and annotated worked solutions. Responses are stored only in local browser storage for self-review; the static site does not check answers or assign marks.
+The separate [Practice set](practice.html) contains ten selective first-party questions across six topic areas, with annotated worked solutions and topic notes. Each item carries an internal stable id/family id, paraphrased objective, course-version tag, solution routes, answer contract, provenance/rights state, and staged-practice-only admission state. Responses are stored only in local browser storage for self-review; the static site does not check answers or assign marks. The content is not a complete course or NESA-endorsed. Deterministic tests verify the mathematical results independently from the public interaction; they do not certify exam marking or question admission.
 
 ## File layout
 
@@ -67,10 +67,10 @@ The separate [Practice set](practice.html) contains original first-party questio
 index.html               Public landing page, command search, library
 styles.css               Brand and responsive public site
 script.js                Search, bookmarks, resource details
-practice.html            Original practice set with worked-solution review
+practice.html            Selective original practice with worked-solution review
 practice.css             Practice set layout and responsive styles
-practice.js              On-device practice state and answer checking
-practice-core.mjs        Original questions and deterministic numeric checks
+practice.js              On-device practice state and response persistence
+practice-core.mjs        Original questions, notes, and practice-state helpers
 desk.html                Focused examination workspace
 desk.css                 Desktop/tablet/mobile workspace UI
 desk.js                  Student interaction, timer and local persistence
@@ -105,6 +105,7 @@ Desktop and mobile browser testing should cover: command search, saved filters, 
 
 - No fabricated resources, fake user counts or false syllabus certification.
 - Do not present a school-specific Task 1 paper as an official whole-course HSC trial.
+- Do not enable answer grading or HSC method marks without staged content admission, required independent Australian examiner certification, and an authenticated server-authoritative marking backend. Machine-verification tests do not satisfy examiner certification.
 - The first external Bored of Studies file may still bear its old Pri Learning attribution. The resource disclaimer makes that provenance explicit until the PDF is updated.
 - The project currently relies on GitHub Pages for free **public resources**, not payment or student accounts.
 - Add an appropriate authenticated backend, privacy policy and hosting arrangements before introducing paid tutoring subscriptions or personal-data collection.
