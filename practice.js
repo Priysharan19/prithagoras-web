@@ -1,31 +1,18 @@
-import { PRACTICE_SET } from "./practice-core.mjs";
+import { PRACTICE_SET, createPracticeProgress, restorePracticeProgress, savePracticeResponse } from "./practice-core.mjs";
 
 const $ = selector => document.querySelector(selector);
 const STORAGE_KEY = "prithagoras:practice:v1";
 let selectedId = PRACTICE_SET[0].id;
-let progress = emptyProgress();
+let progress = createPracticeProgress();
 let storageAvailable = true;
-
-function emptyProgress() {
-  return { answers: {}, revealed: {}, reviewed: {} };
-}
 
 function readProgress() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (!raw || typeof raw !== "object") return emptyProgress();
-    const result = emptyProgress();
-    for (const question of PRACTICE_SET) {
-      const answer = raw.answers?.[question.id];
-      if (question.type === "short-response" && typeof answer === "string" && answer.length <= 40) result.answers[question.id] = answer;
-      for (const key of ["revealed", "reviewed"]) {
-        if (typeof raw[key]?.[question.id] === "boolean") result[key][question.id] = raw[key][question.id];
-      }
-    }
-    return result;
+    return restorePracticeProgress(raw);
   } catch {
     storageAvailable = false;
-    return emptyProgress();
+    return createPracticeProgress();
   }
 }
 
@@ -87,8 +74,8 @@ function renderQuestion() {
   const question = PRACTICE_SET.find(item => item.id === selectedId) || PRACTICE_SET[0];
   const hasResponse = question.type === "short-response";
   const control = hasResponse
-    ? `<label class="answer-label" for="student-response">Your response <span>· not checked or scored</span></label>
-      <div class="answer-row"><input id="student-response" type="${question.inputType}" step="any" inputmode="decimal" autocomplete="off" value="${escapeHTML(progress.answers[question.id] || "")}" aria-describedby="answer-hint response-note"></div>
+    ? `<label class="answer-label" for="student-response">Your working or answer <span>· not checked or scored</span></label>
+      <div class="answer-row"><textarea id="student-response" maxlength="2000" rows="4" autocomplete="off" aria-label="Private unmarked response for ${escapeHTML(question.title)}" aria-describedby="answer-hint response-note">${escapeHTML(progress.answers[question.id] || "")}</textarea></div>
       <p class="response-note" id="response-note">Saved only in this browser. The site does not check this answer.</p>
       <button type="button" class="text-button" id="toggle-solution">${progress.revealed[question.id] ? "Hide annotated solution" : "Show annotated solution"}</button>`
     : `<p class="written-note">Write your working on paper or in your own notes. Compare your method with the annotated solution; this written response is not automatically marked.</p>
@@ -100,7 +87,7 @@ function renderQuestion() {
     ${progress.revealed[question.id] ? renderSolution(question) : ""}`;
 
   $("#student-response")?.addEventListener("input", event => {
-    progress.answers[question.id] = event.target.value.slice(0, 40);
+    progress = savePracticeResponse(progress, question.id, event.target.value);
     saveProgress();
     renderQuestionList();
   });
@@ -124,5 +111,16 @@ function render() {
 document.addEventListener("DOMContentLoaded", () => {
   progress = readProgress();
   if (!storageAvailable) $("#storage-status").textContent = "Browser storage unavailable";
+  const nav = document.querySelector(".practice-page .main-nav");
+  const toggle = $("#practice-nav-toggle");
+  toggle?.addEventListener("click", () => {
+    const expanded = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", String(!expanded));
+    nav?.classList.toggle("open", !expanded);
+  });
+  nav?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+    nav.classList.remove("open");
+    toggle?.setAttribute("aria-expanded", "false");
+  }));
   render();
 });

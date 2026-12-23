@@ -94,12 +94,12 @@ node --check practice-core.mjs
 node --check session-core.mjs
 node --check studio.js
 node --test tests/*.test.mjs
-python3 -m http.server 8341
+python3 -m http.server 8341 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8341/`. Do not use `file://`; browsers block loading `resources.json` via file URLs.
+Wait for Python to print `Serving HTTP on 127.0.0.1 port 8341`, then open `http://127.0.0.1:8341/` or `http://127.0.0.1:8341/practice.html`. Check the page is being served with `curl --fail http://127.0.0.1:8341/practice.html`. Stop the local server with Ctrl+C when finished. Do not use `file://`; browsers block loading `resources.json` via file URLs.
 
-Desktop and mobile browser testing should cover: command search, saved filters, resource dialog and links, Exam Desk timer transitions, refresh/reload, per-question note isolation, export and the publication form. Test at 320, 390, 768 and 1440 pixels before a significant design release.
+Desktop and mobile browser testing should cover: command search, saved filters, resource dialog and links, practice response entry and reload persistence, annotated-solution reveal and self-review, mobile navigation, Exam Desk timer transitions, refresh/reload, per-question note isolation, export and the publication form. Test at 320, 390, 768 and 1440 pixels before a significant design release.
 
 ## Boundaries and release policy
 

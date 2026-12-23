@@ -3,7 +3,6 @@ export const PRACTICE_SET = [
     id: "logarithm-equation",
     title: "Solve a logarithmic equation",
     type: "short-response",
-    inputType: "number",
     prompt: "For x > 1, solve ln(x - 1) + ln(x + 1) = ln 8. Enter the exact value of x.",
     hint: "Combine the logarithms, then check the domain before accepting a root.",
     selfReview: [
@@ -21,7 +20,6 @@ export const PRACTICE_SET = [
     id: "product-rule",
     title: "Differentiate a product",
     type: "short-response",
-    inputType: "number",
     prompt: "Let f(x) = (x² + 1)e^(−x). Find f′(0).",
     hint: "Use the product rule; the derivative of e^(−x) is −e^(−x).",
     selfReview: [
@@ -69,3 +67,35 @@ export const PRACTICE_SET = [
     ]
   }
 ];
+
+export const MAX_RESPONSE_LENGTH = 2000;
+
+export function createPracticeProgress() {
+  return { answers: {}, revealed: {}, reviewed: {} };
+}
+
+export function restorePracticeProgress(raw) {
+  const restored = createPracticeProgress();
+  if (!raw || typeof raw !== "object") return restored;
+  for (const question of PRACTICE_SET) {
+    const response = raw.answers?.[question.id];
+    if (typeof response === "string") {
+      restored.answers[question.id] = response.slice(0, MAX_RESPONSE_LENGTH);
+    }
+    for (const key of ["revealed", "reviewed"]) {
+      if (typeof raw[key]?.[question.id] === "boolean") restored[key][question.id] = raw[key][question.id];
+    }
+  }
+  return restored;
+}
+
+export function savePracticeResponse(progress, questionId, response) {
+  if (!PRACTICE_SET.some(question => question.id === questionId)) return progress;
+  return {
+    ...progress,
+    answers: {
+      ...progress.answers,
+      [questionId]: String(response ?? "").slice(0, MAX_RESPONSE_LENGTH)
+    }
+  };
+}

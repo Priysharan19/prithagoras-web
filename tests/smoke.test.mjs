@@ -51,6 +51,8 @@ test('site uses no demo publishing claims or token requests',()=>{
   assert.ok(read('desk.html').includes('not automated marking'),'no marking claims');
   assert.ok(read('practice.html').includes('does not check or score them'),'practice must state responses are not checked');
   assert.ok(!read('practice.js').includes('checkNumericAnswer'),'browser must not grade practice answers');
+  assert.ok(read('practice.html').includes('id="practice-nav-toggle"'),'practice page must have a mobile navigation toggle');
+  assert.ok(read('practice.js').includes('addEventListener("input"'),'practice responses must autosave while typing');
   assert.ok(read('studio.html').includes('This studio does not upload documents automatically'));
   assert.ok(read('studio.html').includes('actual file is uploaded on GitHub'));
   assert.ok(!/personal access token|github_token|ghp_/i.test(read('studio.js')));
