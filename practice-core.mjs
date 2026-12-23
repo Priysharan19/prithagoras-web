@@ -183,6 +183,245 @@ export const PRACTICE_SET = [
       { title: "Use a common base", body: "The equation becomes 2^(2x + 2) = 2^(6x − 3)." },
       { title: "Equate and solve", body: "Thus 2x + 2 = 6x − 3, so 5 = 4x and x = 5/4." }
     ]
+  },
+  {
+    id: "arithmetic-sequence-term",
+    ...metadata("arithmetic-sequences", "Use a constant difference to determine a specified term of an arithmetic sequence.", ["identify the first term and common difference", "substitute into the nth-term rule"], "Exact value of the requested term."),
+    title: "Find a term in an arithmetic sequence",
+    type: "short-response",
+    prompt: "An arithmetic sequence begins 7, 4, 1, … . Find its 12th term.",
+    hint: "Use aₙ = a₁ + (n − 1)d and keep the negative common difference.",
+    selfReview: [
+      "I identified the first term as 7 and the common difference as −3.",
+      "I used 11 common-difference steps to reach the 12th term.",
+      "I checked the sign of the resulting term."
+    ],
+    solution: [
+      { title: "Identify the sequence rule", body: "The first term is 7 and the common difference is 4 − 7 = −3." },
+      { title: "Substitute n = 12", body: "a₁₂ = 7 + (12 − 1)(−3) = 7 − 33 = −26." }
+    ]
+  },
+  {
+    id: "arithmetic-series-sum",
+    ...metadata("arithmetic-series", "Find the number of terms and sum a finite arithmetic sequence.", ["count the terms from the common difference", "use the first-last term sum rule"], "Exact sum of all listed terms."),
+    title: "Sum an arithmetic sequence",
+    type: "short-response",
+    prompt: "Find the sum 4 + 7 + 10 + ⋯ + 40.",
+    hint: "First determine how many terms reach 40, then use Sₙ = n(first + last)/2.",
+    selfReview: [
+      "I confirmed the common difference is 3.",
+      "I counted 13 terms, including both endpoints.",
+      "I used the first and last terms in the sum formula."
+    ],
+    solution: [
+      { title: "Count the terms", body: "The nth term is 4 + 3(n − 1). Setting this equal to 40 gives n = 13." },
+      { title: "Apply the arithmetic sum rule", body: "S₁₃ = 13(4 + 40)/2 = 13 × 22 = 286." }
+    ]
+  },
+  {
+    id: "geometric-series-sum",
+    ...metadata("geometric-series", "Sum a finite geometric sequence using its common ratio.", ["identify the first term and common ratio", "apply the finite geometric sum formula"], "Exact integer sum of the specified terms."),
+    title: "Sum a geometric sequence",
+    type: "short-response",
+    prompt: "A geometric sequence begins 3, 6, 12, … . Find the sum of its first 7 terms.",
+    hint: "The common ratio is 2. Use Sₙ = a(rⁿ − 1)/(r − 1) when r is not 1.",
+    selfReview: [
+      "I identified the first term as 3 and common ratio as 2.",
+      "I used seven terms in the finite-sum formula.",
+      "I distinguished the sum from the seventh term."
+    ],
+    solution: [
+      { title: "Identify the common ratio", body: "Each term is twice the previous term, so a = 3 and r = 2." },
+      { title: "Use the finite geometric sum", body: "S₇ = 3(2⁷ − 1)/(2 − 1) = 3 × 127 = 381." }
+    ]
+  },
+  {
+    id: "composite-function-domain",
+    ...metadata("function-composition", "Compose a square-root function with a polynomial and determine the composite domain.", ["substitute one function into the other", "apply the square-root domain condition"], "Simplified composite rule and its real domain."),
+    title: "Compose functions and find the domain",
+    type: "written",
+    prompt: "Let f(x) = √(2x − 1) and g(x) = x² + 2. Find (f ∘ g)(x) and state its real domain.",
+    hint: "Substitute g(x) into f, then check where the expression under the square root is non-negative.",
+    selfReview: [
+      "I substituted x² + 2 everywhere the input of f appears.",
+      "I simplified the radicand before checking its sign.",
+      "I stated the domain using all real inputs that work."
+    ],
+    solution: [
+      { title: "Form the composite", body: "(f ∘ g)(x) = f(x² + 2) = √(2(x² + 2) − 1) = √(2x² + 3)." },
+      { title: "Check the real domain", body: "Since x² ≥ 0, 2x² + 3 ≥ 3 > 0 for every real x. The domain is all real numbers." }
+    ]
+  },
+  {
+    id: "quadratic-transformation",
+    ...metadata("quadratic-transformations", "Read a translated and reflected quadratic form to identify its vertex, range and intercepts.", ["read vertex form", "solve the zero equation", "interpret the leading coefficient"], "Vertex, range and both x-intercepts."),
+    title: "Interpret a transformed quadratic",
+    type: "written",
+    prompt: "For y = −2(x − 3)² + 8, state the vertex and range, then find both x-intercepts.",
+    hint: "The expression is in vertex form. Set y = 0 to find the intercepts.",
+    selfReview: [
+      "I read the vertex directly from the translated-square form.",
+      "I used the negative leading coefficient to determine the range direction.",
+      "I solved the zero equation and found both intercepts."
+    ],
+    solution: [
+      { title: "Read the vertex and range", body: "The vertex is (3, 8). The negative coefficient means the parabola opens downward, so its range is y ≤ 8." },
+      { title: "Find the x-intercepts", body: "Set 0 = −2(x − 3)² + 8. Then (x − 3)² = 4, giving x = 1 or x = 5. The intercepts are (1, 0) and (5, 0)." }
+    ]
+  },
+  {
+    id: "cosine-rule-length",
+    ...metadata("cosine-rule-applications", "Use the cosine rule to find a side opposite a known included angle.", ["identify the included angle", "substitute into the cosine rule", "simplify the exact length"], "Exact positive length in the same units as the given sides."),
+    title: "Find a side using the cosine rule",
+    type: "short-response",
+    prompt: "Two sides of a triangle have lengths 5 cm and 7 cm, with an included angle of 60°. Find the length of the third side exactly.",
+    hint: "For the side c opposite the included angle C, use c² = a² + b² − 2ab cos C.",
+    selfReview: [
+      "I used the included angle between the two known sides.",
+      "I substituted cos 60° = 1/2 into the cosine rule.",
+      "I took the positive square root for a length."
+    ],
+    solution: [
+      { title: "Apply the cosine rule", body: "Let c be the side opposite 60°. Then c² = 5² + 7² − 2(5)(7)cos 60°." },
+      { title: "Simplify the length", body: "c² = 25 + 49 − 35 = 39, so the third side is √39 cm." }
+    ]
+  },
+  {
+    id: "triangle-area-sine",
+    ...metadata("triangle-area-applications", "Calculate triangle area from two side lengths and their included angle.", ["identify the included angle", "apply one-half ab sin C"], "Exact area in square units."),
+    title: "Find a triangle's area from two sides",
+    type: "short-response",
+    prompt: "A triangle has two sides of lengths 8 cm and 5 cm with an included angle of 30°. Find its area.",
+    hint: "Use Area = ½ab sin C, where C is the angle between the given sides.",
+    selfReview: [
+      "I used the angle between the two given sides.",
+      "I substituted sin 30° = 1/2.",
+      "I included square centimetres in the result."
+    ],
+    solution: [
+      { title: "Use the included-angle area rule", body: "Area = ½(8)(5)sin 30°." },
+      { title: "Evaluate", body: "Area = 20 × ½ = 10 cm²." }
+    ]
+  },
+  {
+    id: "radian-sector-measures",
+    ...metadata("radian-sector-measures", "Relate sector arc length and area to radius and angle measured in radians.", ["use s = rθ for arc length", "use A = ½r²θ for sector area"], "Arc length and sector area in exact form and appropriate units."),
+    title: "Calculate arc length and sector area",
+    type: "short-response",
+    prompt: "A sector has radius 6 cm and central angle 2/3 radians. Find its arc length and area.",
+    hint: "For a radian angle, use s = rθ and A = ½r²θ.",
+    selfReview: [
+      "I used the angle in radians in both formulas.",
+      "I calculated arc length as rθ.",
+      "I calculated sector area as half of r²θ."
+    ],
+    solution: [
+      { title: "Find the arc length", body: "s = rθ = 6 × 2/3 = 4 cm." },
+      { title: "Find the sector area", body: "A = ½r²θ = ½ × 36 × 2/3 = 12 cm²." }
+    ]
+  },
+  {
+    id: "binomial-exactly-two",
+    ...metadata("binomial-probability", "Evaluate an exact binomial probability using combinations and independent trial probabilities.", ["identify n, p and the requested count", "apply the binomial probability rule"], "Probability as a decimal between 0 and 1."),
+    title: "Find an exact binomial probability",
+    type: "short-response",
+    prompt: "A component independently fails a test with probability 0.2. In a group of 5 components, find the probability that exactly 2 fail.",
+    hint: "Choose which 2 fail, then multiply by the probability of that arrangement.",
+    selfReview: [
+      "I identified n = 5, p = 0.2 and the requested count as 2.",
+      "I included the number of ways to choose which two fail.",
+      "I used the probability of three successes and two failures."
+    ],
+    solution: [
+      { title: "Set up the binomial term", body: "P(X = 2) = C(5, 2)(0.2)²(0.8)³." },
+      { title: "Evaluate", body: "P(X = 2) = 10 × 0.04 × 0.512 = 0.2048." }
+    ]
+  },
+  {
+    id: "binomial-mean-variance",
+    ...metadata("binomial-statistics", "Determine the mean and variance of a binomial random variable from its parameters.", ["identify n and p", "use the binomial mean and variance formulas"], "Mean and variance as exact numerical values."),
+    title: "Find a binomial mean and variance",
+    type: "short-response",
+    prompt: "A random variable X has a binomial distribution with n = 12 and success probability p = 0.25. Find its mean and variance.",
+    hint: "For a binomial variable, E(X) = np and Var(X) = np(1 − p).",
+    selfReview: [
+      "I used the same n and p for both quantities.",
+      "I multiplied by 1 − p when finding the variance.",
+      "I kept mean and variance labelled separately."
+    ],
+    solution: [
+      { title: "Find the mean", body: "E(X) = np = 12 × 0.25 = 3." },
+      { title: "Find the variance", body: "Var(X) = np(1 − p) = 12 × 0.25 × 0.75 = 2.25." }
+    ]
+  },
+  {
+    id: "without-replacement-one-each",
+    ...metadata("without-replacement-probability", "Count equally likely unordered selections to find a probability without replacement.", ["count favourable colour pairs", "count all unordered pairs", "simplify the ratio"], "Probability as a reduced fraction."),
+    title: "Count pairs drawn without replacement",
+    type: "short-response",
+    prompt: "A bag contains 5 green and 4 yellow counters. Two counters are selected together without replacement. Find the probability of selecting one of each colour.",
+    hint: "Count green-yellow pairs, then divide by the total number of pairs from 9 counters.",
+    selfReview: [
+      "I treated the two-counter selection as unordered.",
+      "I counted 5 × 4 favourable mixed-colour pairs.",
+      "I divided by the total C(9, 2) possible pairs and simplified."
+    ],
+    solution: [
+      { title: "Count favourable pairs", body: "There are 5 × 4 = 20 pairs containing one green and one yellow counter." },
+      { title: "Count all pairs", body: "There are C(9, 2) = 36 pairs in total. The probability is 20/36 = 5/9." }
+    ]
+  },
+  {
+    id: "compound-growth",
+    ...metadata("compound-growth", "Model annual compound growth and round a final monetary amount to cents.", ["identify principal, rate and number of periods", "apply the compound growth formula", "round currency"], "Final balance rounded to the nearest cent."),
+    title: "Calculate compound growth",
+    type: "short-response",
+    prompt: "An account contains $1,200 and earns 4% interest per year, compounded annually. Find the balance after 3 years, to the nearest cent.",
+    hint: "Use A = P(1 + r)ⁿ with r written as a decimal.",
+    selfReview: [
+      "I converted 4% to 0.04.",
+      "I used three annual compounding periods.",
+      "I rounded the final balance, not an intermediate amount, to cents."
+    ],
+    solution: [
+      { title: "Substitute the growth values", body: "A = 1200(1 + 0.04)³ = 1200(1.04)³." },
+      { title: "Evaluate and round", body: "A = 1200 × 1.124864 = $1,349.8368, which rounds to $1,349.84." }
+    ]
+  },
+  {
+    id: "annuity-future-value",
+    ...metadata("annuity-future-value", "Find the accumulated value of equal end-of-period deposits earning compound interest.", ["identify deposit timing and number of periods", "sum the accumulated deposits", "round currency"], "Future value rounded to the nearest cent."),
+    title: "Find the value of regular deposits",
+    type: "short-response",
+    prompt: "At the end of each year, $500 is deposited into an account earning 5% interest per year. Find the account value immediately after the fourth deposit, to the nearest cent.",
+    hint: "The first deposit earns interest for three years and the fourth deposit earns none before the valuation time.",
+    selfReview: [
+      "I accounted for end-of-year deposit timing.",
+      "I accumulated the four deposits for 3, 2, 1 and 0 years.",
+      "I rounded the final amount to cents."
+    ],
+    solution: [
+      { title: "Accumulate each deposit", body: "Immediately after the fourth deposit, the value is 500(1.05)³ + 500(1.05)² + 500(1.05) + 500." },
+      { title: "Evaluate the geometric sum", body: "This is 500[(1.05)⁴ − 1]/0.05 = $2,155.0625, which rounds to $2,155.06." }
+    ]
+  },
+  {
+    id: "garden-area-maximum",
+    ...metadata("calculus-optimisation", "Use a derivative to maximise the area of a rectangle under a linear constraint.", ["express the area in one variable", "differentiate and find a critical point", "check it is a maximum and interpret dimensions"], "Dimensions and maximum area with units."),
+    title: "Maximise a fenced garden's area",
+    type: "written",
+    prompt: "A rectangular garden is built against a straight wall, so fencing is needed for only the other three sides. There are 24 m of fencing. Find the dimensions that give the greatest area.",
+    hint: "If each perpendicular side has length x, the third fenced side has length 24 − 2x.",
+    selfReview: [
+      "I used the fencing constraint to express the third side in terms of x.",
+      "I differentiated the area function and solved for a stationary point.",
+      "I checked the stationary point gives a maximum and stated both dimensions."
+    ],
+    solution: [
+      { title: "Write the area as a function", body: "Let x be each side perpendicular to the wall. The remaining side is 24 − 2x, so A(x) = x(24 − 2x) = 24x − 2x², for 0 < x < 12." },
+      { title: "Find and classify the stationary point", body: "A′(x) = 24 − 4x = 0 gives x = 6. Since A″(x) = −4 < 0, this is a maximum." },
+      { title: "State the dimensions and area", body: "The side along the wall is 24 − 2(6) = 12 m. The maximum area is 6 × 12 = 72 m²." }
+    ]
   }
 ];
 
@@ -192,7 +431,13 @@ export const TOPIC_NOTES = [
   { id: "differentiation", familyIds: ["differentiation-rules", "stationary-points", "tangent-lines"], title: "Differentiation", body: "Product and chain rules organize derivatives. Stationary points satisfy f′(x) = 0; classify them with derivative behaviour and evaluate the function for their coordinates." },
   { id: "trigonometry", familyIds: ["trigonometric-equations"], title: "Trigonometric equations", body: "Use unit-circle values and periodicity. List all solutions in the stated interval and respect whether its endpoints are included." },
   { id: "integration", familyIds: ["definite-integration"], title: "Definite integration", body: "For an antiderivative F, the definite integral from a to b is F(b) − F(a). Keep the order of the bounds when evaluating." },
-  { id: "probability", familyIds: ["conditional-probability"], title: "Conditional probability", body: "A condition restricts the sample space. Count favourable outcomes relative to the reduced set, not the original set." }
+  { id: "probability", familyIds: ["conditional-probability"], title: "Conditional probability", body: "A condition restricts the sample space. Count favourable outcomes relative to the reduced set, not the original set." },
+  { id: "sequences-series", familyIds: ["arithmetic-sequences", "arithmetic-series", "geometric-series"], title: "Sequences and series", body: "Arithmetic sequences change by a constant difference; geometric sequences change by a constant ratio. A finite series is a sum of terms, so distinguish its sum rule from the nth-term rule." },
+  { id: "function-transformations", familyIds: ["function-composition", "quadratic-transformations"], title: "Composition and transformations", body: "For a composite, substitute one rule into the other and check the resulting domain. Vertex form makes a quadratic's translation, turning point and opening direction visible." },
+  { id: "trigonometric-applications", familyIds: ["cosine-rule-applications", "triangle-area-applications", "radian-sector-measures"], title: "Trigonometric applications", body: "Use the cosine rule for a side opposite a known included angle, and one-half ab sin C for triangle area. Radian angles also give arc length rθ and sector area one-half r²θ." },
+  { id: "probability-statistics", familyIds: ["binomial-probability", "binomial-statistics", "without-replacement-probability"], title: "Probability and distributions", body: "Binomial models require a fixed number of independent trials with a common success probability. Without replacement, count outcomes from the changing finite sample space." },
+  { id: "financial-mathematics", familyIds: ["compound-growth", "annuity-future-value"], title: "Financial mathematics", body: "Compound growth applies the rate once per period. For regular deposits, account for when each payment is made before deciding how many periods of interest it earns." },
+  { id: "calculus-applications", familyIds: ["calculus-optimisation"], title: "A calculus application", body: "Translate a constraint into one variable, form the quantity to optimise, and use derivative behaviour to classify a stationary point before interpreting it in context." }
 ];
 
 export const MAX_RESPONSE_LENGTH = 2000;

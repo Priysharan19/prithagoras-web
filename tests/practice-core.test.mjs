@@ -6,11 +6,11 @@ const { PRACTICE_SET, TOPIC_NOTES, MAX_RESPONSE_LENGTH, createPracticeProgress, 
 const byId = id => PRACTICE_SET.find(question => question.id === id);
 const solutionText = id => byId(id).solution.map(step => step.body).join(" ");
 
-test("the selective set has ten original questions, topic notes and staged provenance metadata", () => {
-  assert.equal(PRACTICE_SET.length, 10);
-  assert.equal(PRACTICE_SET.filter(question => question.type === "short-response").length, 6);
-  assert.equal(PRACTICE_SET.filter(question => question.type === "written").length, 4);
-  assert.equal(TOPIC_NOTES.length, 6);
+test("the selective set has 24 original questions, 12 topic notes and staged provenance metadata", () => {
+  assert.equal(PRACTICE_SET.length, 24);
+  assert.equal(PRACTICE_SET.filter(question => question.type === "short-response").length, 17);
+  assert.equal(PRACTICE_SET.filter(question => question.type === "written").length, 7);
+  assert.equal(TOPIC_NOTES.length, 12);
   assert.equal(new Set(PRACTICE_SET.map(question => question.id)).size, PRACTICE_SET.length);
   assert.equal("checkNumericAnswer" in practiceCore, false);
   for (const question of PRACTICE_SET) {
@@ -74,6 +74,64 @@ test("answer-bearing solutions match independent exact mathematical checks", () 
   const exponentialSolution = 5 / 4;
   assert.equal(2 * exponentialSolution + 2, 6 * exponentialSolution - 3);
   assert.match(solutionText("exponential-equation"), /x = 5\/4/);
+});
+
+test("new sequences, functions, trigonometry, probability, finance and calculus solutions are independently verified", () => {
+  assert.equal(7 + 11 * -3, -26);
+  assert.match(solutionText("arithmetic-sequence-term"), /a₁₂.*−26/);
+
+  const arithmeticCount = (40 - 4) / 3 + 1;
+  assert.equal(arithmeticCount, 13);
+  assert.equal(arithmeticCount * (4 + 40) / 2, 286);
+  assert.match(solutionText("arithmetic-series-sum"), /S₁₃.*286/);
+
+  assert.equal(3 * (2 ** 7 - 1) / (2 - 1), 381);
+  assert.match(solutionText("geometric-series-sum"), /S₇.*381/);
+
+  for (const x of [-10, -1, 0, 1, 10]) assert.ok(2 * x ** 2 + 3 > 0);
+  assert.match(solutionText("composite-function-domain"), /√\(2x² \+ 3\).*all real numbers/);
+
+  assert.equal(-2 * (3 - 3) ** 2 + 8, 8);
+  assert.deepEqual([1, 5].map(x => -2 * (x - 3) ** 2 + 8), [0, 0]);
+  assert.match(solutionText("quadratic-transformation"), /vertex is \(3, 8\).*range is y ≤ 8.*\(1, 0\).*\(5, 0\)/);
+
+  const cosineSideSquared = 5 ** 2 + 7 ** 2 - 2 * 5 * 7 * (1 / 2);
+  assert.equal(cosineSideSquared, 39);
+  assert.ok(Math.abs(Math.sqrt(cosineSideSquared) ** 2 - 39) < 1e-12);
+  assert.match(solutionText("cosine-rule-length"), /√39 cm/);
+
+  assert.equal(0.5 * 8 * 5 * (1 / 2), 10);
+  assert.match(solutionText("triangle-area-sine"), /10 cm²/);
+
+  assert.equal(6 * (2 / 3), 4);
+  assert.equal(0.5 * 6 ** 2 * (2 / 3), 12);
+  assert.match(solutionText("radian-sector-measures"), /4 cm.*12 cm²/);
+
+  const exactlyTwoFailures = (5 * 4 / 2) * 0.2 ** 2 * 0.8 ** 3;
+  assert.ok(Math.abs(exactlyTwoFailures - 0.2048) < 1e-12);
+  assert.match(solutionText("binomial-exactly-two"), /0\.2048/);
+
+  assert.equal(12 * 0.25, 3);
+  assert.equal(12 * 0.25 * 0.75, 2.25);
+  assert.match(solutionText("binomial-mean-variance"), /E\(X\).*3.*Var\(X\).*2\.25/);
+
+  assert.equal((5 * 4) / (9 * 8 / 2), 5 / 9);
+  assert.match(solutionText("without-replacement-one-each"), /20\/36 = 5\/9/);
+
+  const compoundBalance = 1200 * 1.04 ** 3;
+  assert.ok(Math.abs(compoundBalance - 1349.8368) < 1e-12);
+  assert.match(solutionText("compound-growth"), /\$1,349\.8368.*\$1,349\.84/);
+
+  const annuityValue = 500 * ((1.05 ** 4 - 1) / 0.05);
+  assert.equal(Math.round(annuityValue * 100) / 100, 2155.06);
+  assert.match(solutionText("annuity-future-value"), /\$2,155\.0625.*\$2,155\.06/);
+
+  const optimalWidth = 24 / 4;
+  const optimalLength = 24 - 2 * optimalWidth;
+  assert.equal(optimalWidth, 6);
+  assert.equal(optimalLength, 12);
+  assert.equal(optimalWidth * optimalLength, 72);
+  assert.match(solutionText("garden-area-maximum"), /A″\(x\) = −4 < 0.*6 × 12 = 72 m²/);
 });
 
 test("private responses round-trip, stay within the supported questions and survive reload", () => {
