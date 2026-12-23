@@ -9,7 +9,7 @@ Prithagoras is a separate Australian education project, **not** Pri Learning (th
 ## The product
 
 - **Public resource library:** actual published papers, solutions and notes pulled from `resources.json`; live search, type filters and saved bookmarks. The current library item is an external paper; it is not represented as a first-party question bank.
-- **Original practice set:** ten selective, first-party Mathematics Advanced questions across six topic areas, with annotated worked solutions and concise topic notes. Responses are saved on-device but are not checked, scored or assigned marks. This is not a complete course or an NESA-endorsed resource.
+- **Original practice set:** ten selective, first-party Mathematics Advanced questions across six topic areas, with annotated worked solutions and concise topic notes. Learners can start a short topic session, move through its finite question sequence at their own pace, and resume their saved position after reload. Responses and session position stay on-device; nothing is checked, scored, or treated as mastery. The set does not generate unlimited questions and is not a complete course or an NESA-endorsed resource.
 - **Keyboard command search:** `/` or `Cmd/Ctrl+K` searches resources and navigates to pages. Arrow keys and Enter work inside the command dialog.
 - **Resource detail links:** `?resource=<id>` opens a shareable detail view with the source document and an Exam Desk link for examinations.
 - **Exam Desk:** `desk.html?resource=<id>` reads exact exam configuration from the catalogue. Separate reading/working timers, pause/resume, question navigator, completed/flagged statuses, private per-question notes, progress tracking and JSON export.
@@ -69,8 +69,8 @@ styles.css               Brand and responsive public site
 script.js                Search, bookmarks, resource details
 practice.html            Selective original practice with worked-solution review
 practice.css             Practice set layout and responsive styles
-practice.js              On-device practice state and response persistence
-practice-core.mjs        Original questions, notes, and practice-state helpers
+practice.js              On-device practice, topic-session navigation, and persistence
+practice-core.mjs        Original questions, notes, and validated practice/session state
 desk.html                Focused examination workspace
 desk.css                 Desktop/tablet/mobile workspace UI
 desk.js                  Student interaction, timer and local persistence
@@ -99,7 +99,7 @@ python3 -m http.server 8341 --bind 127.0.0.1
 
 Wait for Python to print `Serving HTTP on 127.0.0.1 port 8341`, then open `http://127.0.0.1:8341/` or `http://127.0.0.1:8341/practice.html`. Check the page is being served with `curl --fail http://127.0.0.1:8341/practice.html`. Stop the local server with Ctrl+C when finished. Do not use `file://`; browsers block loading `resources.json` via file URLs.
 
-Desktop and mobile browser testing should cover: command search, saved filters, resource dialog and links, practice response entry and reload persistence, annotated-solution reveal and self-review, mobile navigation, Exam Desk timer transitions, refresh/reload, per-question note isolation, export and the publication form. Test at 320, 390, 768 and 1440 pixels before a significant design release.
+Desktop and mobile browser testing should cover: command search, saved filters, resource dialog and links, practice topic-session start/filter/navigation/resume after reload, response entry and reload persistence, annotated-solution reveal and self-review, mobile navigation, Exam Desk timer transitions, refresh/reload, per-question note isolation, export and the publication form. Test at 320, 390, 768 and 1440 pixels before a significant design release.
 
 ## Boundaries and release policy
 

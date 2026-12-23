@@ -198,7 +198,37 @@ export const TOPIC_NOTES = [
 export const MAX_RESPONSE_LENGTH = 2000;
 
 export function createPracticeProgress() {
-  return { answers: {}, revealed: {}, reviewed: {} };
+  return { answers: {}, revealed: {}, reviewed: {}, activeSession: null };
+}
+
+export function createPracticeSession(topicId) {
+  const topic = TOPIC_NOTES.find(note => note.id === topicId);
+  if (!topic) return null;
+  const questionIds = PRACTICE_SET
+    .filter(question => topic.familyIds.includes(question.familyId))
+    .map(question => question.id);
+  if (questionIds.length === 0) return null;
+  return { topicId, questionIds, currentIndex: 0 };
+}
+
+export function restorePracticeSession(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const expected = createPracticeSession(raw.topicId);
+  if (!expected || !Array.isArray(raw.questionIds) ||
+      raw.questionIds.length !== expected.questionIds.length ||
+      raw.questionIds.some((id, index) => id !== expected.questionIds[index]) ||
+      !Number.isInteger(raw.currentIndex) ||
+      raw.currentIndex < 0 || raw.currentIndex >= expected.questionIds.length) return null;
+  return { ...expected, currentIndex: raw.currentIndex };
+}
+
+export function movePracticeSession(session, offset) {
+  const restored = restorePracticeSession(session);
+  if (!restored || !Number.isInteger(offset)) return restored;
+  return {
+    ...restored,
+    currentIndex: Math.max(0, Math.min(restored.questionIds.length - 1, restored.currentIndex + offset))
+  };
 }
 
 export function restorePracticeProgress(raw) {
@@ -213,6 +243,7 @@ export function restorePracticeProgress(raw) {
       if (typeof raw[key]?.[question.id] === "boolean") restored[key][question.id] = raw[key][question.id];
     }
   }
+  restored.activeSession = restorePracticeSession(raw.activeSession);
   return restored;
 }
 

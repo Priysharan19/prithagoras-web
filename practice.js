@@ -1,10 +1,14 @@
-import { PRACTICE_SET, TOPIC_NOTES, createPracticeProgress, restorePracticeProgress, savePracticeResponse } from "./practice-core.mjs";
+import { PRACTICE_SET, TOPIC_NOTES, createPracticeProgress, createPracticeSession, movePracticeSession, restorePracticeProgress, savePracticeResponse } from "./practice-core.mjs";
 
 const $ = selector => document.querySelector(selector);
 const STORAGE_KEY = "prithagoras:practice:v1";
 let selectedId = PRACTICE_SET[0].id;
 let progress = createPracticeProgress();
 let storageAvailable = true;
+
+function currentQuestionId() {
+  return progress.activeSession?.questionIds[progress.activeSession.currentIndex] || selectedId;
+}
 
 function readProgress() {
   try {
@@ -40,8 +44,12 @@ function questionStatus(question) {
 }
 
 function renderQuestionList() {
-  $("#practice-list").innerHTML = PRACTICE_SET.map((question, index) => {
-    const active = question.id === selectedId;
+  const session = progress.activeSession;
+  const questions = session
+    ? session.questionIds.map(id => PRACTICE_SET.find(question => question.id === id)).filter(Boolean)
+    : PRACTICE_SET;
+  $("#practice-list").innerHTML = questions.map((question, index) => {
+    const active = question.id === currentQuestionId();
     const status = questionStatus(question);
     return `<button type="button" class="practice-list-item${active ? " active" : ""}" data-question-id="${question.id}" aria-current="${active ? "step" : "false"}">
       <span class="practice-list-number">${String(index + 1).padStart(2, "0")}</span>
@@ -49,15 +57,28 @@ function renderQuestionList() {
       <span class="practice-list-status">${escapeHTML(status)}</span>
     </button>`;
   }).join("");
-  $("#practice-sidebar-total").textContent = String(PRACTICE_SET.length).padStart(2, "0");
+  $(".practice-sidebar-heading span:first-child").textContent = session
+    ? (TOPIC_NOTES.find(note => note.id === session.topicId)?.title || "TOPIC SESSION").toUpperCase()
+    : "QUESTION SET";
+  $("#practice-sidebar-total").textContent = String(questions.length).padStart(2, "0");
   document.querySelectorAll("[data-question-id]").forEach(button => {
     button.addEventListener("click", () => {
-      selectedId = button.dataset.questionId;
+      const questionId = button.dataset.questionId;
+      if (progress.activeSession) {
+        const index = progress.activeSession.questionIds.indexOf(questionId);
+        if (index !== -1) progress.activeSession.currentIndex = index;
+      } else {
+        selectedId = questionId;
+      }
+      saveProgress();
       render();
     });
   });
   const completed = PRACTICE_SET.filter(question => Boolean(progress.reviewed[question.id])).length;
   $("#practice-progress").textContent = `${completed} / ${PRACTICE_SET.length} self-reviewed`;
+  $("#session-progress").textContent = session
+    ? `Question ${session.currentIndex + 1} of ${session.questionIds.length} · saved for resume`
+    : "No topic session in progress";
 }
 
 function renderSolution(question) {
@@ -72,17 +93,36 @@ function renderSolution(question) {
 }
 
 function renderQuestion() {
-  const question = PRACTICE_SET.find(item => item.id === selectedId) || PRACTICE_SET[0];
+  const question = PRACTICE_SET.find(item => item.id === currentQuestionId()) || PRACTICE_SET[0];
+  const session = progress.activeSession;
+  const sessionControls = session
+    ? `<section class="topic-session-controls" aria-label="Topic session controls">
+        <div><strong>${escapeHTML(TOPIC_NOTES.find(note => note.id === session.topicId)?.title || "Topic session")}</strong><span>Question ${session.currentIndex + 1} of ${session.questionIds.length} · learner-paced · no mastery score</span></div>
+        <div class="topic-session-actions">
+          <button type="button" class="practice-button secondary" id="session-previous"${session.currentIndex === 0 ? " disabled" : ""}>Previous</button>
+          <button type="button" class="practice-button secondary" id="session-next"${session.currentIndex === session.questionIds.length - 1 ? " disabled" : ""}>Next</button>
+          <button type="button" class="text-button session-end" id="session-end">End session</button>
+        </div>
+      </section>`
+    : "";
   const control = `<label class="answer-label" for="student-response">Your working or answer <span>· not checked or scored</span></label>
     <div class="answer-row"><textarea id="student-response" maxlength="2000" rows="4" autocomplete="off" aria-label="Private unmarked response for ${escapeHTML(question.title)}" aria-describedby="answer-hint response-note">${escapeHTML(progress.answers[question.id] || "")}</textarea></div>
     <p class="response-note" id="response-note">Saved only in this browser. The site does not check this answer.</p>
     <button type="button" class="text-button" id="toggle-solution">${progress.revealed[question.id] ? "Hide annotated solution" : "Show annotated solution"}</button>`;
 
-  $("#practice-question").innerHTML = `<div class="question-overline">${question.type === "short-response" ? "SHORT RESPONSE · NOT CHECKED" : "WRITTEN RESPONSE · NOT MARKED"} <span>·</span> ORIGINAL PRACTICE</div>
+  $("#practice-question").innerHTML = `${sessionControls}<div class="question-overline">${question.type === "short-response" ? "SHORT RESPONSE · NOT CHECKED" : "WRITTEN RESPONSE · NOT MARKED"} <span>·</span> ORIGINAL PRACTICE</div>
     <h2>${escapeHTML(question.title)}</h2><p class="question-prompt">${escapeHTML(question.prompt)}</p>
     <p class="question-hint" id="answer-hint"><strong>Hint</strong> ${escapeHTML(question.hint)}</p>${control}
     ${progress.revealed[question.id] ? renderSolution(question) : ""}`;
 
+  $("#session-previous")?.addEventListener("click", () => moveSession(-1));
+  $("#session-next")?.addEventListener("click", () => moveSession(1));
+  $("#session-end")?.addEventListener("click", () => {
+    selectedId = currentQuestionId();
+    progress.activeSession = null;
+    saveProgress();
+    render();
+  });
   $("#student-response")?.addEventListener("input", event => {
     progress = savePracticeResponse(progress, question.id, event.target.value);
     saveProgress();
@@ -100,6 +140,12 @@ function renderQuestion() {
   });
 }
 
+function moveSession(offset) {
+  progress.activeSession = movePracticeSession(progress.activeSession, offset);
+  saveProgress();
+  render();
+}
+
 function render() {
   renderQuestionList();
   renderQuestion();
@@ -110,11 +156,28 @@ function renderTopicNotes() {
   $("#topic-notes").innerHTML = TOPIC_NOTES.map(note => {
     const related = PRACTICE_SET.filter(question => note.familyIds.includes(question.familyId));
     const links = related.map(question => `<button type="button" data-topic-question="${question.id}">${escapeHTML(question.title)} ↗</button>`).join("");
-    return `<article class="topic-note"><h3>${escapeHTML(note.title)}</h3><p>${escapeHTML(note.body)}</p><div>${links}</div></article>`;
+    return `<article class="topic-note"><h3>${escapeHTML(note.title)}</h3><p>${escapeHTML(note.body)}</p><button type="button" class="topic-session-start" data-start-topic="${note.id}">Start topic session · ${related.length} ${related.length === 1 ? "question" : "questions"}</button><div>${links}</div></article>`;
   }).join("");
+  document.querySelectorAll("[data-start-topic]").forEach(button => {
+    button.addEventListener("click", () => {
+      progress.activeSession = createPracticeSession(button.dataset.startTopic);
+      selectedId = currentQuestionId();
+      saveProgress();
+      render();
+      $("#practice-question").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
   document.querySelectorAll("[data-topic-question]").forEach(button => {
     button.addEventListener("click", () => {
-      selectedId = button.dataset.topicQuestion;
+      const questionId = button.dataset.topicQuestion;
+      const sessionIndex = progress.activeSession?.questionIds.indexOf(questionId) ?? -1;
+      if (sessionIndex >= 0) {
+        progress.activeSession.currentIndex = sessionIndex;
+      } else {
+        progress.activeSession = null;
+        selectedId = questionId;
+      }
+      saveProgress();
       render();
       $("#practice-question").scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -123,6 +186,7 @@ function renderTopicNotes() {
 
 document.addEventListener("DOMContentLoaded", () => {
   progress = readProgress();
+  if (progress.activeSession) selectedId = currentQuestionId();
   if (!storageAvailable) $("#storage-status").textContent = "Browser storage unavailable";
   const nav = document.querySelector(".practice-page .main-nav");
   const toggle = $("#practice-nav-toggle");

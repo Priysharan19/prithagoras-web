@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as practiceCore from "../practice-core.mjs";
 
-const { PRACTICE_SET, TOPIC_NOTES, MAX_RESPONSE_LENGTH, createPracticeProgress, restorePracticeProgress, savePracticeResponse } = practiceCore;
+const { PRACTICE_SET, TOPIC_NOTES, MAX_RESPONSE_LENGTH, createPracticeProgress, createPracticeSession, movePracticeSession, restorePracticeProgress, restorePracticeSession, savePracticeResponse } = practiceCore;
 const byId = id => PRACTICE_SET.find(question => question.id === id);
 const solutionText = id => byId(id).solution.map(step => step.body).join(" ");
 
@@ -98,4 +98,37 @@ test("private response text is bounded without any correctness judgement", () =>
   assert.equal(progress.answers["product-rule"].length, MAX_RESPONSE_LENGTH);
   assert.equal("answer" in PRACTICE_SET[0], false);
   assert.equal("checkNumericAnswer" in practiceCore, false);
+});
+
+test("topic sessions contain only their original questions and move within finite bounds", () => {
+  for (const topic of TOPIC_NOTES) {
+    const session = createPracticeSession(topic.id);
+    const expectedIds = PRACTICE_SET
+      .filter(question => topic.familyIds.includes(question.familyId))
+      .map(question => question.id);
+    assert.deepEqual(session.questionIds, expectedIds);
+    assert.equal(session.currentIndex, 0);
+    assert.equal(movePracticeSession(session, -1).currentIndex, 0);
+    assert.equal(movePracticeSession(session, 1).currentIndex, Math.min(1, expectedIds.length - 1));
+    assert.equal(movePracticeSession({ ...session, currentIndex: expectedIds.length - 1 }, 1).currentIndex, expectedIds.length - 1);
+  }
+  assert.equal(createPracticeSession("unknown-topic"), null);
+});
+
+test("active topic session resumes with its learner-selected position and rejects invalid stored state", () => {
+  const session = createPracticeSession("differentiation");
+  const advanced = movePracticeSession(session, 1);
+  assert.equal(advanced.currentIndex, 1);
+  assert.deepEqual(restorePracticeSession(advanced), advanced);
+
+  const saved = { ...createPracticeProgress(), activeSession: advanced };
+  const restored = restorePracticeProgress(JSON.parse(JSON.stringify(saved)));
+  assert.deepEqual(restored.activeSession, advanced);
+  assert.equal(restored.activeSession.questionIds[restored.activeSession.currentIndex], "stationary-points");
+
+  assert.equal(restorePracticeSession({ topicId: "missing", questionIds: [], currentIndex: 0 }), null);
+  assert.equal(restorePracticeSession({ ...advanced, questionIds: ["unknown-question"] }), null);
+  assert.equal(restorePracticeSession({ ...advanced, currentIndex: 99 }), null);
+  assert.equal(restorePracticeProgress({ activeSession: "invalid" }).activeSession, null);
+  assert.equal(restorePracticeProgress({ activeSession: { ...advanced, currentIndex: -1 } }).activeSession, null);
 });

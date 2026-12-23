@@ -52,6 +52,12 @@ test('site uses no demo publishing claims or token requests',()=>{
   assert.ok(read('practice.html').includes('There is no answer-checking, grading or mark allocation'),'practice must state responses are not checked');
   assert.ok(read('practice.html').includes('not a complete course, an NESA-endorsed resource'),'practice must disclose selective scope and non-endorsement');
   assert.ok(read('practice.html').includes('id="topic-notes"'),'practice page must provide the topic notes section');
+  assert.ok(read('practice.html').includes('does not measure mastery or generate new questions'),'topic sessions must disclose finite, non-mastery scope');
+  assert.ok(read('practice.js').includes('data-start-topic'),'topic notes must start a practice session');
+  assert.ok(read('practice.js').includes('session-next'),'topic sessions must have learner-controlled navigation');
+  assert.ok(read('practice-core.mjs').includes('restorePracticeSession'),'topic session position must be validated on restore');
+  assert.ok(read('index.html').includes('Start a finite topic session'),'homepage must expose the topic-session flow');
+  assert.ok(read('script.js').includes('Start a topic practice session'),'command search must expose the topic-session flow');
   assert.ok(!read('practice.js').includes('checkNumericAnswer'),'browser must not grade practice answers');
   assert.ok(read('practice.html').includes('id="practice-nav-toggle"'),'practice page must have a mobile navigation toggle');
   assert.ok(read('practice.js').includes('addEventListener("input"'),'practice responses must autosave while typing');
