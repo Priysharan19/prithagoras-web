@@ -132,6 +132,7 @@ function cleanDetailURL(){
 function commandItems(){
   const pages=[
     {key:"library",title:"Explore the library",subtitle:"Browse published examinations, solutions and notes",icon:"▤",href:"#library"},
+    {key:"practice",title:"Start a topic practice session",subtitle:"Finite original questions, annotated solutions and on-device resume",icon:"π",href:"./practice.html"},
     {key:"examdesk",title:"Open Exam Desk",subtitle:"Timer, question tracking and private notes",icon:"⌛",href:"./desk.html"},
     {key:"publishing",title:"Publishing studio",subtitle:"Prepare and publish resources through GitHub",icon:"↗",href:"./studio.html"}
   ];

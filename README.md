@@ -8,14 +8,15 @@ Prithagoras is a separate Australian education project, **not** Pri Learning (th
 
 ## The product
 
-- **Public resource library:** actual published papers, solutions and notes pulled from `resources.json`; live search, type filters and saved bookmarks. Empty categories are hidden, not padded with placeholders.
+- **Public resource library:** actual published papers, solutions and notes pulled from `resources.json`; live search, type filters and saved bookmarks. The current library item is an external paper; it is not represented as a first-party question bank.
+- **Original practice set:** 24 selective, first-party Mathematics Advanced questions across 12 topic-note groupings, with annotated worked solutions and self-review. Learners can start a short topic session, move through its finite question sequence at their own pace, and resume their saved position after reload. Responses and session position stay on-device; nothing is checked, scored, or treated as mastery. The set does not generate unlimited questions and is not a complete course or an NESA-endorsed resource.
 - **Keyboard command search:** `/` or `Cmd/Ctrl+K` searches resources and navigates to pages. Arrow keys and Enter work inside the command dialog.
 - **Resource detail links:** `?resource=<id>` opens a shareable detail view with the source document and an Exam Desk link for examinations.
 - **Exam Desk:** `desk.html?resource=<id>` reads exact exam configuration from the catalogue. Separate reading/working timers, pause/resume, question navigator, completed/flagged statuses, private per-question notes, progress tracking and JSON export.
-- **Local privacy:** saved papers, notes and session progress are stored in the browser on the student's own device. No third-party analytics, student accounts, remote submissions or automated marking.
+- **Local privacy:** saved papers, notes, session progress and practice answers are stored in the browser on the student's own device. No third-party analytics, student accounts, remote submissions or automated mark assignment.
 - **Publishing studio:** `studio.html` validates resource metadata and generates a version-controlled `resources.json` package for an authorised editor to commit. For exams, it includes actual reading/working minutes and question-section boundaries.
 
-All public pages are dependency-free HTML, CSS and JavaScript. Session logic is isolated in `session-core.mjs` so mathematical/timekeeping behaviour can be unit tested.
+All public pages are dependency-free HTML, CSS and JavaScript. Practice question content and timer/session logic are isolated in `practice-core.mjs` and `session-core.mjs` so they can be unit tested.
 
 ## Connecting the site to the Prithagoras app (off by default)
 
@@ -56,7 +57,9 @@ When a student opens the desk:
 - Export downloads a local JSON attempt record. It is **not** a grading result.
 - Keyboard shortcuts: Left/Right to change questions, D to mark done, F to flag, N to focus notes, ? for help (when not typing).
 
-No answers, question text or marking data are fabricated. Students open the actual PDF or external paper alongside the workspace.
+The Exam Desk does not invent question text or marking data for external examinations. Students open the actual PDF or external paper alongside the workspace.
+
+The separate [Practice set](practice.html) contains 24 selective first-party questions across 12 topic-note groupings, including sequences and series, functions, trigonometric applications, probability, financial mathematics and calculus, with annotated worked solutions and self-review. Each item carries an internal stable id/family id, paraphrased objective, course-version tag, solution routes, answer contract, provenance/rights state, and staged-practice-only admission state. Responses are stored only in local browser storage for self-review; the static site does not check answers or assign marks. The content is not a complete course or NESA-endorsed. Deterministic tests verify the mathematical results independently from the public interaction; they do not certify exam marking or question admission.
 
 ## File layout
 
@@ -64,6 +67,10 @@ No answers, question text or marking data are fabricated. Students open the actu
 index.html               Public landing page, command search, library
 styles.css               Brand and responsive public site
 script.js                Search, bookmarks, resource details
+practice.html            Selective original practice with worked-solution review
+practice.css             Practice set layout and responsive styles
+practice.js              On-device practice, topic-session navigation, and persistence
+practice-core.mjs        Original questions, notes, and validated practice/session state
 desk.html                Focused examination workspace
 desk.css                 Desktop/tablet/mobile workspace UI
 desk.js                  Student interaction, timer and local persistence
@@ -73,7 +80,7 @@ studio.css               Editorial workspace styling
 studio.js                Validated publication package generator
 resources.json           Published resource source of truth
 materials/               PDF files in GitHub
-tests/                   Resource and session correctness tests
+tests/                   Resource, practice and session correctness tests
 .github/workflows/       Pull-request and main-branch validation
 ```
 
@@ -82,20 +89,23 @@ tests/                   Resource and session correctness tests
 ```bash
 node --check script.js
 node --check desk.js
+node --check practice.js
+node --check practice-core.mjs
 node --check session-core.mjs
 node --check studio.js
 node --test tests/*.test.mjs
-python3 -m http.server 8341
+python3 -m http.server 8341 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8341/`. Do not use `file://`; browsers block loading `resources.json` via file URLs.
+Wait for Python to print `Serving HTTP on 127.0.0.1 port 8341`, then open `http://127.0.0.1:8341/` or `http://127.0.0.1:8341/practice.html`. Check the page is being served with `curl --fail http://127.0.0.1:8341/practice.html`. Stop the local server with Ctrl+C when finished. Do not use `file://`; browsers block loading `resources.json` via file URLs.
 
-Desktop and mobile browser testing should cover: command search, saved filters, resource dialog and links, Exam Desk timer transitions, refresh/reload, per-question note isolation, export and the publication form. Test at 320, 390, 768 and 1440 pixels before a significant design release.
+Desktop and mobile browser testing should cover: command search, saved filters, resource dialog and links, practice topic-session start/filter/navigation/resume after reload, response entry and reload persistence, annotated-solution reveal and self-review, mobile navigation, Exam Desk timer transitions, refresh/reload, per-question note isolation, export and the publication form. Test at 320, 390, 768 and 1440 pixels before a significant design release.
 
 ## Boundaries and release policy
 
 - No fabricated resources, fake user counts or false syllabus certification.
 - Do not present a school-specific Task 1 paper as an official whole-course HSC trial.
+- Do not enable answer grading or HSC method marks without staged content admission, required independent Australian examiner certification, and an authenticated server-authoritative marking backend. Machine-verification tests do not satisfy examiner certification.
 - The first external Bored of Studies file may still bear its old Pri Learning attribution. The resource disclaimer makes that provenance explicit until the PDF is updated.
 - The project currently relies on GitHub Pages for free **public resources**, not payment or student accounts.
 - Add an appropriate authenticated backend, privacy policy and hosting arrangements before introducing paid tutoring subscriptions or personal-data collection.
