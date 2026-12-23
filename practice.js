@@ -1,0 +1,128 @@
+import { PRACTICE_SET } from "./practice-core.mjs";
+
+const $ = selector => document.querySelector(selector);
+const STORAGE_KEY = "prithagoras:practice:v1";
+let selectedId = PRACTICE_SET[0].id;
+let progress = emptyProgress();
+let storageAvailable = true;
+
+function emptyProgress() {
+  return { answers: {}, revealed: {}, reviewed: {} };
+}
+
+function readProgress() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (!raw || typeof raw !== "object") return emptyProgress();
+    const result = emptyProgress();
+    for (const question of PRACTICE_SET) {
+      const answer = raw.answers?.[question.id];
+      if (question.type === "short-response" && typeof answer === "string" && answer.length <= 40) result.answers[question.id] = answer;
+      for (const key of ["revealed", "reviewed"]) {
+        if (typeof raw[key]?.[question.id] === "boolean") result[key][question.id] = raw[key][question.id];
+      }
+    }
+    return result;
+  } catch {
+    storageAvailable = false;
+    return emptyProgress();
+  }
+}
+
+function saveProgress() {
+  if (!storageAvailable) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    $("#storage-status").textContent = "Saved in this browser only";
+  } catch {
+    storageAvailable = false;
+    $("#storage-status").textContent = "Browser storage unavailable";
+  }
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[character]));
+}
+
+function questionStatus(question) {
+  if (progress.reviewed[question.id]) return "Reviewed";
+  if (question.type === "short-response" && progress.answers[question.id]) return "Response saved";
+  return "Not started";
+}
+
+function renderQuestionList() {
+  $("#practice-list").innerHTML = PRACTICE_SET.map((question, index) => {
+    const active = question.id === selectedId;
+    const status = questionStatus(question);
+    return `<button type="button" class="practice-list-item${active ? " active" : ""}" data-question-id="${question.id}" aria-current="${active ? "step" : "false"}">
+      <span class="practice-list-number">${String(index + 1).padStart(2, "0")}</span>
+      <span class="practice-list-copy"><strong>${escapeHTML(question.title)}</strong><small>${question.type === "short-response" ? "Short response · not checked" : "Written response · not marked"}</small></span>
+      <span class="practice-list-status">${escapeHTML(status)}</span>
+    </button>`;
+  }).join("");
+  document.querySelectorAll("[data-question-id]").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedId = button.dataset.questionId;
+      render();
+    });
+  });
+  const completed = PRACTICE_SET.filter(question => Boolean(progress.reviewed[question.id])).length;
+  $("#practice-progress").textContent = `${completed} / ${PRACTICE_SET.length} self-reviewed`;
+}
+
+function renderSolution(question) {
+  if (!progress.revealed[question.id]) return "";
+  const steps = question.solution.map((step, index) => `<li>
+    <span class="solution-step-number">${String(index + 1).padStart(2, "0")}</span>
+    <div><h4>${escapeHTML(step.title)}</h4><p>${escapeHTML(step.body)}</p></div>
+  </li>`).join("");
+  const review = `<div class="self-review"><h4>Self-review — no marks assigned</h4><ul>${question.selfReview.map(item => `<li>${escapeHTML(item)}</li>`).join("")}</ul>
+      <button type="button" class="practice-button secondary" id="reviewed-button">${progress.reviewed[question.id] ? "Reviewed ✓" : "Mark solution reviewed"}</button></div>`;
+  return `<section class="solution-panel" aria-labelledby="solution-heading"><div class="solution-label">ANNOTATED SOLUTION</div><h3 id="solution-heading">Work through the reasoning.</h3><ol class="solution-steps">${steps}</ol>${review}</section>`;
+}
+
+function renderQuestion() {
+  const question = PRACTICE_SET.find(item => item.id === selectedId) || PRACTICE_SET[0];
+  const hasResponse = question.type === "short-response";
+  const control = hasResponse
+    ? `<label class="answer-label" for="student-response">Your response <span>· not checked or scored</span></label>
+      <div class="answer-row"><input id="student-response" type="${question.inputType}" step="any" inputmode="decimal" autocomplete="off" value="${escapeHTML(progress.answers[question.id] || "")}" aria-describedby="answer-hint response-note"></div>
+      <p class="response-note" id="response-note">Saved only in this browser. The site does not check this answer.</p>
+      <button type="button" class="text-button" id="toggle-solution">${progress.revealed[question.id] ? "Hide annotated solution" : "Show annotated solution"}</button>`
+    : `<p class="written-note">Write your working on paper or in your own notes. Compare your method with the annotated solution; this written response is not automatically marked.</p>
+      <button type="button" class="practice-button primary" id="toggle-solution">${progress.revealed[question.id] ? "Hide annotated solution" : "Reveal annotated solution"}</button>`;
+
+  $("#practice-question").innerHTML = `<div class="question-overline">${hasResponse ? "SHORT RESPONSE · NOT CHECKED" : "WRITTEN RESPONSE · NOT MARKED"} <span>·</span> ORIGINAL PRACTICE</div>
+    <h2>${escapeHTML(question.title)}</h2><p class="question-prompt">${escapeHTML(question.prompt)}</p>
+    <p class="question-hint" id="answer-hint"><strong>Hint</strong> ${escapeHTML(question.hint)}</p>${control}
+    ${progress.revealed[question.id] ? renderSolution(question) : ""}`;
+
+  $("#student-response")?.addEventListener("input", event => {
+    progress.answers[question.id] = event.target.value.slice(0, 40);
+    saveProgress();
+    renderQuestionList();
+  });
+  $("#toggle-solution")?.addEventListener("click", () => {
+    progress.revealed[question.id] = !progress.revealed[question.id];
+    saveProgress();
+    render();
+  });
+  $("#reviewed-button")?.addEventListener("click", () => {
+    progress.reviewed[question.id] = true;
+    saveProgress();
+    render();
+  });
+}
+
+function render() {
+  renderQuestionList();
+  renderQuestion();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  progress = readProgress();
+  if (!storageAvailable) $("#storage-status").textContent = "Browser storage unavailable";
+  render();
+});

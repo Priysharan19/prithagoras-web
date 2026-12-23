@@ -8,14 +8,15 @@ Prithagoras is a separate Australian education project, **not** Pri Learning (th
 
 ## The product
 
-- **Public resource library:** actual published papers, solutions and notes pulled from `resources.json`; live search, type filters and saved bookmarks. Empty categories are hidden, not padded with placeholders.
+- **Public resource library:** actual published papers, solutions and notes pulled from `resources.json`; live search, type filters and saved bookmarks. The current library item is an external paper; it is not represented as a first-party question bank.
+- **Original practice set:** four first-party Mathematics Advanced questions with annotated worked solutions and self-review prompts. Responses are saved on-device but are not checked, scored or assigned marks.
 - **Keyboard command search:** `/` or `Cmd/Ctrl+K` searches resources and navigates to pages. Arrow keys and Enter work inside the command dialog.
 - **Resource detail links:** `?resource=<id>` opens a shareable detail view with the source document and an Exam Desk link for examinations.
 - **Exam Desk:** `desk.html?resource=<id>` reads exact exam configuration from the catalogue. Separate reading/working timers, pause/resume, question navigator, completed/flagged statuses, private per-question notes, progress tracking and JSON export.
-- **Local privacy:** saved papers, notes and session progress are stored in the browser on the student's own device. No third-party analytics, student accounts, remote submissions or automated marking.
+- **Local privacy:** saved papers, notes, session progress and practice answers are stored in the browser on the student's own device. No third-party analytics, student accounts, remote submissions or automated mark assignment.
 - **Publishing studio:** `studio.html` validates resource metadata and generates a version-controlled `resources.json` package for an authorised editor to commit. For exams, it includes actual reading/working minutes and question-section boundaries.
 
-All public pages are dependency-free HTML, CSS and JavaScript. Session logic is isolated in `session-core.mjs` so mathematical/timekeeping behaviour can be unit tested.
+All public pages are dependency-free HTML, CSS and JavaScript. Practice question content and timer/session logic are isolated in `practice-core.mjs` and `session-core.mjs` so they can be unit tested.
 
 ## Connecting the site to the Prithagoras app (off by default)
 
@@ -56,7 +57,9 @@ When a student opens the desk:
 - Export downloads a local JSON attempt record. It is **not** a grading result.
 - Keyboard shortcuts: Left/Right to change questions, D to mark done, F to flag, N to focus notes, ? for help (when not typing).
 
-No answers, question text or marking data are fabricated. Students open the actual PDF or external paper alongside the workspace.
+The Exam Desk does not invent question text or marking data for external examinations. Students open the actual PDF or external paper alongside the workspace.
+
+The separate [Practice set](practice.html) contains original first-party questions and annotated worked solutions. Responses are stored only in local browser storage for self-review; the static site does not check answers or assign marks.
 
 ## File layout
 
@@ -64,6 +67,10 @@ No answers, question text or marking data are fabricated. Students open the actu
 index.html               Public landing page, command search, library
 styles.css               Brand and responsive public site
 script.js                Search, bookmarks, resource details
+practice.html            Original practice set with worked-solution review
+practice.css             Practice set layout and responsive styles
+practice.js              On-device practice state and answer checking
+practice-core.mjs        Original questions and deterministic numeric checks
 desk.html                Focused examination workspace
 desk.css                 Desktop/tablet/mobile workspace UI
 desk.js                  Student interaction, timer and local persistence
@@ -73,7 +80,7 @@ studio.css               Editorial workspace styling
 studio.js                Validated publication package generator
 resources.json           Published resource source of truth
 materials/               PDF files in GitHub
-tests/                   Resource and session correctness tests
+tests/                   Resource, practice and session correctness tests
 .github/workflows/       Pull-request and main-branch validation
 ```
 
@@ -82,6 +89,8 @@ tests/                   Resource and session correctness tests
 ```bash
 node --check script.js
 node --check desk.js
+node --check practice.js
+node --check practice-core.mjs
 node --check session-core.mjs
 node --check studio.js
 node --test tests/*.test.mjs

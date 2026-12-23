@@ -7,8 +7,8 @@ const root=path.resolve(import.meta.dirname,'..');
 const read = filename => fs.readFileSync(path.join(root,filename),'utf8');
 const index = JSON.parse(read('resources.json'));
 test('site entrypoints and asset references exist',()=>{
-  for(const file of ['index.html','studio.html','desk.html','script.js','desk.js','session-core.mjs','desk.css','studio.js','styles.css','studio.css','favicon.svg','resources.json'])assert.ok(fs.existsSync(path.join(root,file)),file);
-  for(const pair of [['index.html','script.js'],['index.html','styles.css'],['studio.html','studio.js'],['studio.html','studio.css'],['desk.html','desk.js'],['desk.html','desk.css']])assert.ok(read(pair[0]).includes(pair[1]),pair.join(' → '));
+  for(const file of ['index.html','studio.html','desk.html','practice.html','practice.js','practice-core.mjs','practice.css','script.js','desk.js','session-core.mjs','desk.css','studio.js','styles.css','studio.css','favicon.svg','resources.json'])assert.ok(fs.existsSync(path.join(root,file)),file);
+  for(const pair of [['index.html','script.js'],['index.html','styles.css'],['studio.html','studio.js'],['studio.html','studio.css'],['desk.html','desk.js'],['desk.html','desk.css'],['practice.html','practice.js'],['practice.html','practice.css']])assert.ok(read(pair[0]).includes(pair[1]),pair.join(' → '));
 });
 test('catalog schema is valid and resource IDs are unique',()=>{
   assert.equal(index.schemaVersion,1);
@@ -46,8 +46,11 @@ test('catalog schema is valid and resource IDs are unique',()=>{
 test('site uses no demo publishing claims or token requests',()=>{
   assert.ok(!read('index.html').includes('hello@prithagoras.com.au'));
   assert.ok(read('index.html').includes('PREVIEW'),'hero exam desk must be clearly labelled preview');
+  assert.ok(read('index.html').includes('./practice.html'),'original practice set is discoverable');
   assert.ok(read('index.html').includes('desk.html'),'practice links must be present');
   assert.ok(read('desk.html').includes('not automated marking'),'no marking claims');
+  assert.ok(read('practice.html').includes('does not check or score them'),'practice must state responses are not checked');
+  assert.ok(!read('practice.js').includes('checkNumericAnswer'),'browser must not grade practice answers');
   assert.ok(read('studio.html').includes('This studio does not upload documents automatically'));
   assert.ok(read('studio.html').includes('actual file is uploaded on GitHub'));
   assert.ok(!/personal access token|github_token|ghp_/i.test(read('studio.js')));
